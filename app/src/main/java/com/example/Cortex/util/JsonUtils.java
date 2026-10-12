@@ -13,6 +13,7 @@ import java.util.List;
 /**
  * Utility class for parsing JSON responses from OpenTDB.
  * Reads question, category, difficulty, type, correct answer, and all answers.
+ * @author Natnael Yonas Weldetensae
  */
 public class JsonUtils {
 
@@ -34,7 +35,9 @@ public class JsonUtils {
     public static List<Question> parseQuestions(String json) {
         List<Question> questions = new ArrayList<>();
 
-        if (json == null || json.isEmpty()) return questions;
+        if (json == null || json.isEmpty()) {
+            return questions;
+        } 
 
         try {
             JSONObject root = new JSONObject(json);
@@ -73,8 +76,16 @@ public class JsonUtils {
         return questions;
     }
 
+    /**
+     * Decodes a Base64 string into UTF-8 text.
+     *
+     * @param text the Base64-encoded string
+     * @return the decoded string, or "" if input is null, empty, or invalid
+     */
     private static String decode(String text) {
-        if (text == null || text.isEmpty()) return "";
+        if (text == null || text.isEmpty()) {
+            return "";    
+        } 
         try {
             byte[] decoded = Base64.decode(text, Base64.DEFAULT);
             return new String(decoded, "UTF-8");

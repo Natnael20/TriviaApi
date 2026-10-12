@@ -2,6 +2,7 @@ package com.example.Cortex.model;
 
 /**
  * Holds the runtime state of a single quiz session.
+ * @author Natnael Yonas Weldetensae
  */
 public class QuizSession {
 

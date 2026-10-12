@@ -8,6 +8,7 @@ import com.example.Cortex.manager.ScoreManager;
 
 /**
  * Component that displays the high score and best streak on the home screen.
+ * @author Natanel Yonas Weldetensae
  */
 public class HighScore {
 

@@ -8,6 +8,7 @@ import android.os.Build;
 
 /**
  * Checks whether the device currently has an internet connection.
+ * @author Natnael Yonas Weldetensae
  */
 public class ConnectionChecker {
 

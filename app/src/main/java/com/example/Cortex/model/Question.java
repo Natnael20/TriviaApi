@@ -4,6 +4,7 @@ import java.util.List;
 
 /**
  * Represents a single trivia question.
+ * @author Natnael Yonas Weldetensae
  */
 public class Question {
 

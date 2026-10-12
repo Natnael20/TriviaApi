@@ -8,6 +8,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.Cortex.components.Setup;
 import com.example.Cortex.components.core.Menu;
 
+/**
+ * This activity is for the set up screen
+ * @author Natnael Yonas Weldetensae
+ */
 public class SetupActivity extends AppCompatActivity {
 
     private Setup setup;

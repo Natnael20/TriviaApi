@@ -6,6 +6,7 @@ import com.example.Cortex.util.Constants;
 
 /**
  * Persists high score and best streak using SharedPreferences.
+ * @author Natnael Yonas Weldetensae
  */
 public class ScoreManager {
 
@@ -25,7 +26,6 @@ public class ScoreManager {
 
     /**
      * Attempts to save a new score. Saves only if it's a new best.
-     *
      * @param score The score to try
      * @param streak The best streak of the session
      * @return true if a new high score was set

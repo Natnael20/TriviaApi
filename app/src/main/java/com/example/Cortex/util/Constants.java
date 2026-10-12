@@ -2,6 +2,7 @@ package com.example.Cortex.util;
 
 /**
  * App-wide constants.
+ * @author Natnael Yonas Weldetensae
  */
 public class Constants {
 

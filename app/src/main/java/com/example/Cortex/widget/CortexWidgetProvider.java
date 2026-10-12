@@ -13,9 +13,14 @@ import com.example.Cortex.R;
 /**
  * Home-screen widget for Cortex.
  * A single tappable card that opens the app.
+ * @author Natnael Yonas Weldetensae
  */
 public class CortexWidgetProvider extends AppWidgetProvider {
 
+    /**
+     * Called when the widget is first added or needs a refresh.
+     * Updates every active widget instance.
+     */
     @Override
     public void onUpdate(Context context,
                          AppWidgetManager appWidgetManager,
@@ -25,6 +30,10 @@ public class CortexWidgetProvider extends AppWidgetProvider {
         }
     }
 
+    /**
+     * Builds the widget's RemoteViews and attaches a tap action
+     * that launches {@link MainActivity}.
+     */
     private void updateWidget(Context context,
                               AppWidgetManager appWidgetManager,
                               int appWidgetId) {

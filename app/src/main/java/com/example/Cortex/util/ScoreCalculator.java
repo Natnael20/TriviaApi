@@ -2,15 +2,7 @@ package com.example.Cortex.util;
 
 /**
  * Calculates score for correct answers based on the current streak.
- *
- * Formula:
- *   points = BASE + (streak - 1) * STREAK_BONUS
- *
- * Examples (BASE = 100, STREAK_BONUS = 25):
- *   streak 1 → 100
- *   streak 2 → 125
- *   streak 3 → 150
- *   streak 4 → 175
+ * @author Natnael Yonas Weldetensae
  */
 public class ScoreCalculator {
 
@@ -24,7 +16,9 @@ public class ScoreCalculator {
      * @return Points earned
      */
     public static int pointsFor(int streakAfterAnswer) {
-        if (streakAfterAnswer < 1) return 0;
+        if (streakAfterAnswer < 1) {
+            return 0;
+        } 
         return BASE + (streakAfterAnswer - 1) * STREAK_BONUS;
     }
 
@@ -36,7 +30,9 @@ public class ScoreCalculator {
      * @return A short label like "1x", "2x", "3x"
      */
     public static String multiplierLabel(int streak) {
-        if (streak <= 0) return "1x";
+        if (streak <= 0) {
+            return "1x";
+        } 
         return streak + "x";
     }
 }

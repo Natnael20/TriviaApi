@@ -5,54 +5,53 @@ import android.view.Gravity;
 import android.view.MenuItem;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.Switch;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.view.menu.MenuBuilder;
 import androidx.core.content.ContextCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
-
+import com.example.Cortex.components.core.toggle.EdgeLightningSwitch;
 import com.example.Cortex.R;
-import com.example.Cortex.listener.EdgeLightningListener;
-import com.example.Cortex.manager.EdgeLightningManager;
 
 /**
  * Reusable drawer menu component.
- * Delegates Edge Lightning state to {@link EdgeLightningManager}.
+ * @author Natnael Yonas Weldetensae
  */
-public class Menu implements EdgeLightningListener {
+public class Menu {
 
     private final Activity activity;
     private final DrawerLayout drawerLayout;
     private final LinearLayout drawerItemsContainer;
-    private final EdgeLightningManager edgeManager;
-
-    private Switch edgeLightningSwitch;
+    private final EdgeLightningSwitch edgeLightningSwitch;
 
     public Menu(Activity activity) {
         this.activity = activity;
         this.drawerLayout = activity.findViewById(R.id.drawerLayout);
         this.drawerItemsContainer = activity.findViewById(R.id.drawerItemsContainer);
-        this.edgeManager = EdgeLightningManager.getInstance(activity);
-        this.edgeManager.addListener(this);
+        this.edgeLightningSwitch = new EdgeLightningSwitch(activity);
     }
 
+    /**
+     * Wires the menu button and builds the drawer items.
+     * @param menuButton the button that opens the drawer
+     */
     public void initialize(ImageView menuButton) {
         menuButton.setOnClickListener(v ->
             drawerLayout.openDrawer(activity.findViewById(R.id.drawerPanel)));
         buildDrawerMenu();
     }
 
-    @Override
-    public void onEdgeLightningChanged(boolean on) {
-        if (edgeLightningSwitch != null) edgeLightningSwitch.setChecked(on);
-    }
-
+    /**
+     * Unregisters listeners. Call when the host is destroyed.
+     */
     public void shutdown() {
-        edgeManager.removeListener(this);
+        edgeLightningSwitch.shutdown();
     }
 
+    /**
+     * Builds the drawer contents from the app 
+     * menu resources and adds each item or custom control.
+     */
     private void buildDrawerMenu() {
         if (drawerItemsContainer == null) return;
         drawerItemsContainer.removeAllViews();
@@ -65,7 +64,8 @@ public class Menu implements EdgeLightningListener {
             int itemId = item.getItemId();
 
             if (itemId == R.id.action_edge_lightning) {
-                drawerItemsContainer.addView(createSwitchRow(item.getTitle().toString()));
+                drawerItemsContainer.addView(
+                    edgeLightningSwitch.createRow(item.getTitle().toString()));
             } else {
                 TextView itemView = createMenuItemView(item.getTitle().toString());
                 itemView.setOnClickListener(v -> handleMenuItemClick(itemId));
@@ -74,33 +74,11 @@ public class Menu implements EdgeLightningListener {
         }
     }
 
-    private LinearLayout createSwitchRow(String title) {
-        LinearLayout row = new LinearLayout(activity);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setLayoutParams(new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 140));
-        row.setPadding(12, 0, 12, 0);
-
-        TextView label = new TextView(activity);
-        label.setText(title);
-        label.setTextColor(ContextCompat.getColor(activity, R.color.text_primary));
-        label.setTextSize(16f);
-        label.setLayoutParams(new LinearLayout.LayoutParams(
-            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-        edgeLightningSwitch = new Switch(activity);
-        edgeLightningSwitch.setChecked(edgeManager.isEnabled());
-        edgeLightningSwitch.setOnCheckedChangeListener((btn, checked) ->
-            edgeManager.setEnabled(checked));
-
-        row.addView(label);
-        row.addView(edgeLightningSwitch);
-        row.setOnClickListener(v -> edgeManager.toggle());
-
-        return row;
-    }
-
+    /**
+     * Creates a styled text row for a menu item.
+     * @param title the visible text shown in the drawer
+     * @return a configured TextView for the menu row
+     */
     private TextView createMenuItemView(String title) {
         TextView tv = new TextView(activity);
         tv.setText(title);
@@ -115,6 +93,10 @@ public class Menu implements EdgeLightningListener {
         return tv;
     }
 
+    /**
+     * Handles a selected drawer item by performing the action and closing the drawer.
+     * @param itemId the selected menu item identifier
+     */
     private void handleMenuItemClick(int itemId) {
         if (itemId == R.id.action_high_scores) {
             activity.moveTaskToBack(true);

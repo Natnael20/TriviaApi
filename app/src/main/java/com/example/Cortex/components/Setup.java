@@ -13,6 +13,7 @@ import com.google.android.material.button.MaterialButton;
 /**
  * Component that manages the Setup screen UI.
  * Step 3 — amount, category, difficulty, type.
+ * @author Natnael Yonas Weldetensae
  */
 public class Setup {
 
@@ -41,6 +42,9 @@ public class Setup {
         setupStartButton();
     }
 
+    /**
+     * Binds all required views from the setup screen layout.
+     */
     private void initializeViews() {
         amountValue = activity.findViewById(R.id.amountValueTextView);
         categoryValue = activity.findViewById(R.id.categoryValueTextView);
@@ -51,6 +55,9 @@ public class Setup {
         startQuizButton = activity.findViewById(R.id.startQuizButton);
     }
 
+    /**
+     * Configures the value pickers for amount, category, and question type.
+     */
     private void setupDropdowns() {
         amountValue.setOnClickListener(v ->
             dialog.show(amountValue, R.array.amounts, true));
@@ -60,12 +67,19 @@ public class Setup {
             dialog.show(typeValue, R.array.question_types, false));
     }
 
+    /**
+     * Attaches click listeners to the difficulty selector chips.
+     */
     private void setupDifficultyChips() {
         easyChip.setOnClickListener(v -> toggleDifficulty(Constants.DIFFICULTY_EASY));
         mediumChip.setOnClickListener(v -> toggleDifficulty(Constants.DIFFICULTY_MEDIUM));
         hardChip.setOnClickListener(v -> toggleDifficulty(Constants.DIFFICULTY_HARD));
     }
 
+    /**
+     * Toggles the selected difficulty and updates the chip state.
+     * @param difficulty the difficulty level to select or deselect
+     */
     private void toggleDifficulty(String difficulty) {
         if (selectedDifficulty.equals(difficulty)) {
             selectedDifficulty = Constants.DEFAULT_DIFFICULTY;
@@ -75,9 +89,13 @@ public class Setup {
         updateChipVisuals();
     }
 
+    /**
+     * Updates the visual state of all difficulty chips 
+     * based on the current selection.
+     */
     private void updateChipVisuals() {
-        int selectedBg = R.drawable.chip_selected;
         int normalBg = R.drawable.chip_outline;
+        int selectedBg = R.drawable.chip_selected;
 
         easyChip.setBackgroundResource(
             selectedDifficulty.equals(Constants.DIFFICULTY_EASY) ? selectedBg : normalBg);
@@ -87,10 +105,16 @@ public class Setup {
             selectedDifficulty.equals(Constants.DIFFICULTY_HARD) ? selectedBg : normalBg);
     }
 
+    /**
+     * Configures the start button to launch the quiz with the selected options.
+     */
     private void setupStartButton() {
         startQuizButton.setOnClickListener(v -> launchQuiz());
     }
 
+    /**
+     * Starts the quiz activity and passes along the selected setup values.
+     */
     private void launchQuiz() {
         Intent intent = new Intent(activity, QuizActivity.class);
         intent.putExtra(Constants.EXTRA_AMOUNT, amountValue.getText().toString());

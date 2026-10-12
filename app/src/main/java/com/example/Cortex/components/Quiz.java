@@ -28,6 +28,7 @@ import java.util.List;
 
 /**
  * Component that manages the Quiz screen UI.
+ * @author Natnael Yonas Weldetensae
  */
 public class Quiz implements QuizListener {
 
@@ -81,6 +82,9 @@ public class Quiz implements QuizListener {
         quizManager.start(amountLabel, category, difficulty, type);
     }
 
+    /**
+     * Initializes the quiz screen views and attaches the next-button behavior.
+     */
     private void initializeViews() {
         scoreTextView = activity.findViewById(R.id.scoreTextView);
         timerTextView = activity.findViewById(R.id.timerTextView);
@@ -99,6 +103,13 @@ public class Quiz implements QuizListener {
         edgeLightningView.setState(Event.NEUTRAL);
     }
 
+    /**
+     * Updates the UI for the newly loaded question and starts its countdown.
+     *
+     * @param question the question to display
+     * @param number the current question number
+     * @param total the total number of questions in the quiz
+     */
     @Override 
     public void onQuestionReady(Question question, int number, int total) {
         progressTextView.setText(number + " / " + total);
@@ -114,11 +125,177 @@ public class Quiz implements QuizListener {
         edgeLightningView.setState(Event.NEW_QUESTION);
     }
     
+    /**
+     * Releases timer and quiz resources when the quiz is no longer active.
+     */
     public void shutdown() {
         stopTimer();
         quizManager.shutdown();
     }
 
+    /**
+     * Refreshes the score and streak text shown in the header.
+     */
+    private void updateScoreAndStreak() {
+        QuizSession session = quizManager.getSession();
+        if (session == null) return;
+
+        int target = session.getScore();
+        if (target != lastDisplayedScore) {
+            AnimationUtils.animateCount(scoreTextView, lastDisplayedScore, target, " pts");
+            lastDisplayedScore = target;
+        }
+
+        int streak = session.getStreak();
+        streakTextView.setText(ScoreCalculator.multiplierLabel(streak));
+
+        if (streak > 0) {
+            streakTextView.setTextColor(ContextCompat.getColor(activity, R.color.warning));
+        } else {
+            streakTextView.setTextColor(ContextCompat.getColor(activity, R.color.text_secondary));
+        }
+    }
+
+    /* =============== Timer helper methods =============== */
+    /**
+     * Starts or restarts the countdown timer for the current question.
+     * Resets the remaining time and schedules the periodic tick updates.
+     */
+    private void startTimer() {
+        stopTimer();
+        secondsLeft = Constants.TIME_PER_QUESTION_SECONDS;
+        updateTimerDisplay();
+        handler.postDelayed(timerRunnable, Constants.TIMER_TICK_MS);
+    }
+
+    /** Handles a timed-out question. */
+    private void onTimeUp() {
+        if (answered) {
+            return;
+        } 
+        answered = true;
+
+        quizManager.checkAnswer("");
+        updateScoreAndStreak();
+
+        Question current = quizManager.getCurrentQuestion();
+        if (current != null) highlightAnswers(current, null);
+
+        edgeLightningView.setState(Event.TIME_UP);
+    }
+
+    /**
+     * Stops the active timer runnable so the question countdown is paused.
+     */
+    private void stopTimer() {
+        handler.removeCallbacks(timerRunnable);
+    }
+
+    // ============ Answer Buttons ============
+    /**
+     * Builds the answer option views for the current question.
+     *
+     * @param question the active question whose possible answers should be rendered
+     */
+    private void buildAnswerButtons(Question question) {
+        answersContainer.removeAllViews();
+
+        List<String> answers = question.getAllAnswers();
+        
+        for (String answer : answers) {
+            answersContainer.addView(createAnswerView(answer, question));
+        }
+    }
+
+    /**
+     * Creates a single clickable answer option view.
+     *
+     * @param answer the answer text displayed to the user
+     * @param question the question this answer belongs to
+     * @return the configured TextView for the answer option
+     */
+    private TextView createAnswerView(String answer, Question question) {
+        TextView tv = new TextView(activity);
+        tv.setText(answer);
+        tv.setTextColor(ContextCompat.getColor(activity, R.color.text_primary));
+        tv.setTextSize(16f);
+        tv.setPadding(48, 32, 48, 32);
+        tv.setBackgroundResource(R.drawable.answer_option_bg);
+        tv.setClickable(true);
+        tv.setFocusable(true);
+        tv.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.setMargins(0, 0, 0, 12);
+        tv.setLayoutParams(params);
+
+        tv.setOnClickListener(v -> handleAnswerClick(tv, answer, question));
+        return tv;
+    }
+
+    /**
+     * Handles a user selecting an answer and updates the quiz state.
+     *
+     * @param clicked the view representing the selected answer
+     * @param answer the chosen answer text
+     * @param question the question being answered
+     */
+    private void handleAnswerClick(TextView clicked, String answer, Question question) {
+        if (answered) return;
+        answered = true;
+        stopTimer();
+
+        boolean isCorrect = quizManager.checkAnswer(answer);
+        updateScoreAndStreak();
+        highlightAnswers(question, clicked);
+
+        edgeLightningView.setState(isCorrect ? Event.CORRECT : Event.WRONG);
+    }
+
+    /**
+     * Highlights the correct answer and marks the user's 
+     * selection when the question is resolved.
+     *
+     * @param question the current question
+     * @param clicked the clicked answer view, or null when the question timed out
+     */
+    private void highlightAnswers(Question question, TextView clicked) {
+        for (int i = 0; i < answersContainer.getChildCount(); i++) {
+            TextView child = (TextView) answersContainer.getChildAt(i);
+            String text = child.getText().toString();
+
+            if (text.equals(question.getCorrectAnswer())) {
+                child.setBackgroundResource(R.drawable.answer_correct_bg);
+            } else if (child == clicked) {
+                child.setBackgroundResource(R.drawable.answer_wrong_bg);
+            }
+
+            child.setClickable(false);
+            child.setFocusable(false);
+        }
+    }
+
+    /**
+     * this method takes the user to the next question
+     */
+    private void goToNextQuestion() {
+        stopTimer(); //it resets the timer
+        Question next = quizManager.nextQuestion(); //next question is being called from the quizManager class
+
+        if (next == null) {
+            openResultScreen(); //if the questions are completed, the result screen comes up
+        }
+    }  
+
+    /**
+     * Normalizes the difficulty label and applies the matching 
+     * color to the difficulty text.
+     *
+     * @param difficulty the raw difficulty string from the question
+     * @return the normalized uppercase difficulty value
+     */
     private String applyDifficultyColor(String difficulty) {
         String level = difficulty.trim().toLowerCase();
         int color;
@@ -141,17 +318,11 @@ public class Quiz implements QuizListener {
         return level.toUpperCase();
     }
 
-    private void startTimer() {
-        stopTimer();
-        secondsLeft = Constants.TIME_PER_QUESTION_SECONDS;
-        updateTimerDisplay();
-        handler.postDelayed(timerRunnable, Constants.TIMER_TICK_MS);
-    }
 
-    private void stopTimer() {
-        handler.removeCallbacks(timerRunnable);
-    }
-
+    /**
+     * Updates the timer label text and adjusts its color based on the remaining time.
+     * The timer changes to danger or warning colors when time is running low.
+     */
     private void updateTimerDisplay() {
         timerTextView.setText(String.valueOf(secondsLeft));
 
@@ -166,90 +337,10 @@ public class Quiz implements QuizListener {
         timerTextView.setTextColor(color);
     }
 
-    private void onTimeUp() {
-        if (answered) {
-            return;
-        } 
-        answered = true;
-
-        quizManager.checkAnswer("");
-        updateScoreAndStreak();
-
-        Question current = quizManager.getCurrentQuestion();
-        if (current != null) highlightAnswers(current, null);
-
-        edgeLightningView.setState(Event.TIME_UP);
-    }
-
-    // ============ Answer Buttons ============
-    private void buildAnswerButtons(Question question) {
-        answersContainer.removeAllViews();
-
-        List<String> answers = question.getAllAnswers();
-        
-        for (String answer : answers) {
-            answersContainer.addView(createAnswerView(answer, question));
-        }
-    }
-
-    private TextView createAnswerView(String answer, Question question) {
-        TextView tv = new TextView(activity);
-        tv.setText(answer);
-        tv.setTextColor(ContextCompat.getColor(activity, R.color.text_primary));
-        tv.setTextSize(16f);
-        tv.setPadding(48, 32, 48, 32);
-        tv.setBackgroundResource(R.drawable.answer_option_bg);
-        tv.setClickable(true);
-        tv.setFocusable(true);
-        tv.setGravity(Gravity.CENTER_VERTICAL);
-
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.setMargins(0, 0, 0, 12);
-        tv.setLayoutParams(params);
-
-        tv.setOnClickListener(v -> handleAnswerClick(tv, answer, question));
-        return tv;
-    }
-
-    private void handleAnswerClick(TextView clicked, String answer, Question question) {
-        if (answered) return;
-        answered = true;
-        stopTimer();
-
-        boolean isCorrect = quizManager.checkAnswer(answer);
-        updateScoreAndStreak();
-        highlightAnswers(question, clicked);
-
-        edgeLightningView.setState(isCorrect ? Event.CORRECT : Event.WRONG);
-    }
-
-    private void highlightAnswers(Question question, TextView clicked) {
-        for (int i = 0; i < answersContainer.getChildCount(); i++) {
-            TextView child = (TextView) answersContainer.getChildAt(i);
-            String text = child.getText().toString();
-
-            if (text.equals(question.getCorrectAnswer())) {
-                child.setBackgroundResource(R.drawable.answer_correct_bg);
-            } else if (child == clicked) {
-                child.setBackgroundResource(R.drawable.answer_wrong_bg);
-            }
-
-            child.setClickable(false);
-            child.setFocusable(false);
-        }
-    }
-
-    private void goToNextQuestion() {
-        stopTimer();
-        Question next = quizManager.nextQuestion();
-
-        if (next == null) {
-            openResultScreen();
-        }
-    }
-
+    /**
+     * Launches the results screen and passes the quiz session summary and
+     * selected quiz options back to the result activity.
+     */
     private void openResultScreen() {
         QuizSession session = quizManager.getSession();
 
@@ -272,25 +363,5 @@ public class Quiz implements QuizListener {
 
         activity.startActivity(intent);
         activity.finish();
-    }
-
-    private void updateScoreAndStreak() {
-        QuizSession session = quizManager.getSession();
-        if (session == null) return;
-
-        int target = session.getScore();
-        if (target != lastDisplayedScore) {
-            AnimationUtils.animateCount(scoreTextView, lastDisplayedScore, target, " pts");
-            lastDisplayedScore = target;
-        }
-
-        int streak = session.getStreak();
-        streakTextView.setText(ScoreCalculator.multiplierLabel(streak));
-
-        if (streak > 0) {
-            streakTextView.setTextColor(ContextCompat.getColor(activity, R.color.warning));
-        } else {
-            streakTextView.setTextColor(ContextCompat.getColor(activity, R.color.text_secondary));
-        }
     }
 }

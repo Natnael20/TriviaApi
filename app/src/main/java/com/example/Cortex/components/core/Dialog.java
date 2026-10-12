@@ -18,17 +18,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 /**
  * Reusable dropdown dialog.
  * Shows a list of options with white text on a dark background.
+ * @author Natnael Yonas Weldetensae
  */
 public class Dialog {
 
     private static final float MAX_HEIGHT = 0.4f;
     private final Activity activity;
 
-    /**
-     * Creates a new DropdownDialog.
-     *
-     * @param activity The hosting activity
-     */
     public Dialog(Activity activity) {
         this.activity = activity;
     }

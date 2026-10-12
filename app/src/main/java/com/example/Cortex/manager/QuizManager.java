@@ -16,7 +16,8 @@ import java.util.List;
 
 /**
  * Manages the quiz: setup validation, data fetching, question flow, answer checking.
- */ 
+ * @author Natnael Yonas Weldetensae
+*/ 
 public class QuizManager  {
 
     private final TriviaApi triviaApi = new TriviaApi();
@@ -78,6 +79,7 @@ public class QuizManager  {
     
     /**
      * Returns the current question.
+     * @return gets the question
      */
     public Question getCurrentQuestion() {
         if (questions == null || questions.isEmpty()) {
@@ -108,6 +110,7 @@ public class QuizManager  {
 
     /**
      * Checks the given answer and updates the session.
+     * @return after validation, it gives the correct answer
      */
     public boolean checkAnswer(String answer) {
         //get the current question
@@ -133,6 +136,11 @@ public class QuizManager  {
         return isCorrect;
     }
 
+
+    /**
+     * Validates and clamps the requested number of questions to a safe range.
+     * @return the requested amount of question that is less than 50
+     */
     public int validateAmount(String amountLabel) {
         int requested = extractNumber(amountLabel);
         if (requested <= 0) {
@@ -140,32 +148,40 @@ public class QuizManager  {
         }
         return Math.min(requested, Constants.MAX_AMOUNT);
     }
-    
-    /** 
-    public String questionType(String type) {
-        if (type.equalsIgnoreCase("multiple")) {
-            return "MULTI";
-        } 
-        if (type.equalsIgnoreCase("boolean")) {
-            return "TRUE / FALSE";
-        } 
-        return type.toUpperCase();
-    }
-    */
 
+    /**
+     * Calculates the progress based on the answered questions.
+     * @param number current question number
+     * @param total total number of questions
+     * @return percentage of completion, rounded down to the nearest integer
+     */
     public int calculateProgress(int number, int total) {
-        return (int) (((number - 1) / (float) total) * 100);
+        if (total <= 0) {
+            return 0;
+        }
+        return Math.max(0, Math.min(100, (int) (((number - 1) / (float) total) * 100)));
     }
 
+    /**
+     * Returns the accuracy percentage based on correct answers.
+     * @return the percentage of correct answers, rounded to the nearest integer
+     */
     public int getAccuracy() {
         int total = session.getTotalQuestions();
         return Math.round((session.getCorrectCount() / (float) total) * 100);
     }
 
+    /**
+     * Shuts down the trivia API client.
+     */
     public void shutdown() {
         triviaApi.shutdown();
     }
 
+    /**
+     * Displays the current question to the 
+     * registered listener if the quiz is ready.
+     */
     private void showCurrentQuestion() {
         if (listener == null || questions == null || questions.isEmpty()) {
             return;
@@ -177,6 +193,12 @@ public class QuizManager  {
         listener.onQuestionReady(question, number, questions.size());
     }
 
+    /**
+     * Extracts the first numeric value from the provided text, 
+     * or falls back to the default amount.
+     * @param text the input text to parse for a number
+     * @return the numeric value found in the text, or the default maximum amount if none is present
+     */
     private int extractNumber(String text) {
         StringBuilder digits = new StringBuilder();
         for (char c : text.toCharArray()) {
@@ -189,4 +211,17 @@ public class QuizManager  {
 
         return number;
     }
+
+    /** 
+     * This was used to testing
+    public String questionType(String type) {
+        if (type.equalsIgnoreCase("multiple")) {
+            return "MULTI";
+        } 
+        if (type.equalsIgnoreCase("boolean")) {
+            return "TRUE / FALSE";
+        } 
+        return type.toUpperCase();
+    }
+    */
 }

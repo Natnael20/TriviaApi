@@ -8,6 +8,7 @@ import com.example.Cortex.components.Result;
 
 /**
  * Result screen — shown after the quiz finishes.
+ * @author Natnael Yonas Weldetensae
  */
 public class ResultActivity extends AppCompatActivity {
 

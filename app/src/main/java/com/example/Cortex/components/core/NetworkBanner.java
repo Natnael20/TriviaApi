@@ -13,10 +13,10 @@ import com.example.Cortex.util.ConnectionChecker;
 /**
  * Real-time network banner.
  * Uses a NetworkCallback for instant updates + polling as a fallback.
+ * @author Natnael Yonas Weldetensae
  */
 public class NetworkBanner {
 
-    private static final String TAG = "NetBanner";
     private static final long POLL_INTERVAL_MS = 1000L;
 
     private final Activity activity;
@@ -28,17 +28,18 @@ public class NetworkBanner {
         new ConnectivityManager.NetworkCallback() {
             @Override
             public void onAvailable(Network network) {
-                Log.d(TAG, "onAvailable");
                 activity.runOnUiThread(NetworkBanner.this::refresh);
             }
 
             @Override
             public void onLost(Network network) {
-                Log.d(TAG, "onLost");
                 activity.runOnUiThread(NetworkBanner.this::refresh);
             }
         };
 
+    /** Poll connectivity as a fallback when 
+     * callbacks are unreliable. 
+    */
     private final Runnable poller = new Runnable() {
         @Override
         public void run() {
@@ -47,6 +48,11 @@ public class NetworkBanner {
         }
     };
 
+    /**
+     * Creates a network banner bound to the provided activity.
+     *
+     * @param activity the activity hosting the banner view and connectivity services
+     */
     public NetworkBanner(Activity activity) {
         this.activity = activity;
         this.banner = activity.findViewById(R.id.networkBannerInclude);
@@ -63,19 +69,16 @@ public class NetworkBanner {
             try {
                 connectivityManager.registerDefaultNetworkCallback(networkCallback);
                 registered = true;
-                Log.d(TAG, "Callback registered");
             } catch (Exception e) {
-                Log.e(TAG, "Register failed", e);
             }
         }
         if (banner != null) {
             banner.post(poller);
-            Log.d(TAG, "Poller started");
         }
     }
 
     /**
-     * Stops listening. Call from onPause().
+     * Stops listening. Call from onPause()
      */
     public void stop() {
         if (connectivityManager != null && registered) {
@@ -86,7 +89,6 @@ public class NetworkBanner {
         }
         if (banner != null) {
             banner.removeCallbacks(poller);
-            Log.d(TAG, "Poller stopped");
         }
     }
 
@@ -95,10 +97,7 @@ public class NetworkBanner {
      */
     public void refresh() {
         if (banner == null) return;
-
         boolean connected = ConnectionChecker.isConnected(activity);
-        Log.d(TAG, "refresh: connected = " + connected);
-
         banner.setVisibility(connected ? View.GONE : View.VISIBLE);
     }
 }

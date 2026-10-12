@@ -15,6 +15,7 @@ import com.google.android.material.button.MaterialButton;
 
 /**
  * Component that manages the Result screen UI.
+ * @author Natnael Yonas Weldetensae
  */
 public class Result {
 
@@ -44,6 +45,9 @@ public class Result {
         setupButtons();
     }
 
+    /**
+     * Finds and stores the views used by the result screen.
+     */
     private void initializeViews() {
         finalScoreTextView = activity.findViewById(R.id.finalScoreTextView);
         correctCountTextView = activity.findViewById(R.id.correctCountTextView);
@@ -54,6 +58,9 @@ public class Result {
         setupPageButton = activity.findViewById(R.id.setupPageButton);
     }
 
+    /**
+     * Reads the quiz results from the activity intent and updates the summary UI.
+     */
     private void loadSessionFromIntent() {
         Intent intent = activity.getIntent();
 
@@ -81,6 +88,9 @@ public class Result {
         }
     }
 
+    /**
+     * Sets click handlers for the replay and setup actions.
+     */
     private void setupButtons() {
         playAgainButton.setOnClickListener(v -> {
             Intent intent = new Intent(activity, QuizActivity.class);
