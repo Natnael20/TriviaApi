@@ -11,7 +11,9 @@ import android.view.animation.LinearInterpolator;
 
 import androidx.core.content.ContextCompat;
 
+import com.example.Cortex.Enum.Event;
 import com.example.Cortex.R;
+import com.example.Cortex.manager.EdgeLightningManager;
 
 /**
  * Draws TWO moving glowing segments along the view's edges.
@@ -19,10 +21,13 @@ import com.example.Cortex.R;
  */
 public class EdgeLightningView extends View {
 
+    private static final float INTENSITY_NEUTRAL = 0.6f;
+    private static final float INTENSITY_STRONG  = 1.0f;
+
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private int glowColor;
-    private float intensity = 1f;
+    private float intensity = INTENSITY_STRONG;
 
     /** 0..1 — position of the first segment. The second is +0.5 ahead. */
     private float position = 0f;
@@ -63,6 +68,43 @@ public class EdgeLightningView extends View {
         invalidate();
     }
 
+    /**
+     * Updates the border glow for the current quiz event.
+     *
+     * @param event the event that determines the glow color and intensity
+     */
+    public void setState(Event event) {
+        boolean enabled = EdgeLightningManager.getInstance(getContext()).isEnabled();
+
+        if (!enabled) {
+            setVisibility(GONE);
+            return;
+        }
+
+        setVisibility(VISIBLE);
+
+        switch (event) {
+            case NEUTRAL:
+            case NEW_QUESTION:
+                setGlowColor(ContextCompat.getColor(getContext(), R.color.accent));
+                setIntensity(INTENSITY_NEUTRAL);
+                break;
+
+            case CORRECT:
+                setGlowColor(ContextCompat.getColor(getContext(), R.color.success));
+                setIntensity(INTENSITY_STRONG);
+                break;
+
+            case WRONG:
+            case TIME_UP:
+                setGlowColor(ContextCompat.getColor(getContext(), R.color.error));
+                setIntensity(INTENSITY_STRONG);
+                break;
+        }
+
+        invalidate();
+    }
+
     private void startMoving() {
         if (moveAnimator != null)
             moveAnimator.cancel();
@@ -96,11 +138,9 @@ public class EdgeLightningView extends View {
         if (w <= 0 || h <= 0)
             return;
 
-        // Draw two opposite segments
         drawSegment(canvas, position, w, h);
         drawSegment(canvas, (position + 0.5f) % 1f, w, h);
 
-        // Faint baseline so the whole rectangle is subtly visible
         paint.setStrokeWidth(dp(1));
         paint.setColor(Color.argb(
                 (int) (255 * intensity * 0.15f),
@@ -110,7 +150,7 @@ public class EdgeLightningView extends View {
 
     private void drawSegment(Canvas canvas, float startP, float w, float h) {
         float perimeter = 2 * (w + h);
-        float segmentLength = perimeter * 0.25f; // length of the line
+        float segmentLength = perimeter * 0.25f;
         int steps = 80;
 
         paint.setStrokeWidth(dp(2));

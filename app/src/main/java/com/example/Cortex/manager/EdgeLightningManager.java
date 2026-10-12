@@ -16,14 +16,6 @@ public class EdgeLightningManager {
     private static final String PREFS = "cortex_prefs";
     private static final String KEY_ENABLED = "edge_lightning_enabled";
 
-    private static final int COLOR_NEUTRAL = 0xFF00D9FF;
-    private static final int COLOR_CORRECT = 0xFF00E676;
-    private static final int COLOR_WRONG   = 0xFFFF4757;
-    private static final int COLOR_TIMEUP  = 0xFFFF4757;
-
-    private static final float INTENSITY_NEUTRAL = 0.6f;
-    private static final float INTENSITY_STRONG  = 1.0f;
-
     private static EdgeLightningManager instance;
 
     private final SharedPreferences prefs;
@@ -66,34 +58,5 @@ public class EdgeLightningManager {
 
     public void removeListener(EdgeLightningListener listener) {
         listeners.remove(listener);
-    }
-
-    public void applyEvent(EdgeLightningView view, Event event) {
-        if (!enabled || view == null) return;
-
-        view.setVisibility(View.VISIBLE);
-
-        switch (event) {
-            case NEUTRAL:
-            case NEW_QUESTION:
-                view.setGlowColor(COLOR_NEUTRAL);
-                view.setIntensity(INTENSITY_NEUTRAL);
-                break;
-
-            case CORRECT:
-                view.setGlowColor(COLOR_CORRECT);
-                view.setIntensity(INTENSITY_STRONG);
-                break;
-
-            case WRONG:
-                view.setGlowColor(COLOR_WRONG);
-                view.setIntensity(INTENSITY_STRONG);
-                break;
-
-            case TIME_UP:
-                view.setGlowColor(COLOR_TIMEUP);
-                view.setIntensity(INTENSITY_STRONG);
-                break;
-        }
     }
 }

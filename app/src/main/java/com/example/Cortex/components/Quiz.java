@@ -96,7 +96,7 @@ public class Quiz implements QuizListener {
         
         lightning = EdgeLightningManager.getInstance(activity);
         nextButton.setOnClickListener(v -> goToNextQuestion());
-        lightning.applyEvent(edgeLightningView, Event.NEUTRAL);
+        edgeLightningView.setState(Event.NEUTRAL);
     }
 
     @Override 
@@ -111,7 +111,7 @@ public class Quiz implements QuizListener {
         answered = false;
         buildAnswerButtons(question);
         startTimer();
-        lightning.applyEvent(edgeLightningView, Event.NEW_QUESTION);
+        edgeLightningView.setState(Event.NEW_QUESTION);
     }
     
     public void shutdown() {
@@ -178,7 +178,7 @@ public class Quiz implements QuizListener {
         Question current = quizManager.getCurrentQuestion();
         if (current != null) highlightAnswers(current, null);
 
-        lightning.applyEvent(edgeLightningView, Event.TIME_UP);
+        edgeLightningView.setState(Event.TIME_UP);
     }
 
     // ============ Answer Buttons ============
@@ -222,8 +222,7 @@ public class Quiz implements QuizListener {
         updateScoreAndStreak();
         highlightAnswers(question, clicked);
 
-        lightning.applyEvent(edgeLightningView,
-            isCorrect ? Event.CORRECT : Event.WRONG);
+        edgeLightningView.setState(isCorrect ? Event.CORRECT : Event.WRONG);
     }
 
     private void highlightAnswers(Question question, TextView clicked) {
